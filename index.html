@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendário de Tarifas — Ribeiro · Universo Turismo</title>
+<meta name="description" content="Menor tarifa de cada dia do mês. Ribeiro — Universo Turismo, WhatsApp (51) 98291-2005.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0a1030;color:#fff}
+.wrap{max-width:880px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:26px;margin:8px 0 2px}.sub{color:#aeb8e8;margin:0 0 14px}
+.card{background:#131c52;border:1px solid #26307a;border-radius:16px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.field{flex:1 1 200px}label{display:block;font-size:12px;letter-spacing:.08em;color:#aeb8e8;margin-bottom:6px;text-transform:uppercase}
+select,input{width:100%;padding:12px;border-radius:12px;border:1px solid #33409a;background:#0d1547;color:#fff;font-size:16px}
+button{cursor:pointer;border:0;border-radius:999px;padding:12px 18px;font-weight:700;font-size:15px}
+.yellow{background:#ffd21f;color:#141414}.ghost{background:#1c2768;color:#fff}.on{background:#ffd21f;color:#141414}
+#swap{flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:#ffd21f;color:#141414;font-size:20px;padding:0}
+.seg{display:flex;background:#0d1547;border-radius:999px;padding:4px;gap:4px}.seg button{background:transparent;color:#cdd6ff}.seg button.on{background:#ffd21f;color:#141414}
+.notice{background:#3a2f05;border:1px solid #8a6d00;color:#ffe98a;border-radius:12px;padding:12px 14px;line-height:1.45}
+.seal{display:inline-block;background:#0d5c2e;color:#c9ffd9;border-radius:999px;padding:6px 12px;font-weight:700}
+.monthbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.monthbar h2{margin:6px 0;font-size:22px;text-transform:capitalize}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.dow{text-align:center;color:#aeb8e8;font-size:12px;font-weight:700;padding:4px 0}
+.day{background:#1c2768;border:2px solid transparent;border-radius:12px;min-height:64px;padding:6px 4px;text-align:center;color:#fff;width:100%}
+.day .n{font-weight:800;font-size:16px}.day .p{font-size:12px;color:#b9f5c9;margin-top:2px}
+.day.cheap{background:#0d5c2e}.day.best{border-color:#ffd21f}.day.sel{border-color:#ffd21f;background:#5c4a00}
+.day:disabled{opacity:.35}.day.empty{background:transparent}
+.bestbox{background:#0d5c2e;border-radius:14px;padding:14px;margin-top:12px;line-height:1.4}
+.bestbox b{font-size:24px}
+textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid #33409a;background:#0d1547;color:#fff;padding:12px;font-size:15px}
+a{color:#ffd21f}.foot{color:#aeb8e8;line-height:1.6;text-align:center;margin-top:18px}
+@media(max-width:560px){.day{min-height:56px}.day .p{font-size:11px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="row" style="justify-content:space-between;align-items:center">
+    <div><h1>🗓️ Calendário de Tarifas</h1><p class="sub">Menor tarifa de cada dia · Ribeiro — Universo Turismo</p></div>
+    <button class="yellow" id="share">↗ Compartilhar</button>
+  </div>
+
+  <div class="notice" id="honest">Carregando os preços guardados…</div>
+
+  <div class="card">
+    <div class="row">
+      <div class="field"><label for="origin">Origem</label><select id="origin"></select></div>
+      <button id="swap" title="Trocar origem e destino">⇄</button>
+      <div class="field"><label for="dest">Destino</label><select id="dest"></select></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div class="seg" role="group" aria-label="Tipo de viagem">
+        <button id="oneway" class="on">Só ida</button><button id="roundtrip">Ida e volta</button>
+      </div>
+      <div class="field" style="flex:1 1 160px"><label for="pax">Viajantes</label>
+        <select id="pax"><option value="1">1 viajante</option><option value="2">2 viajantes</option><option value="3">3 viajantes</option><option value="4">4 viajantes</option><option value="5">5 viajantes</option><option value="6">6 viajantes</option></select>
+      </div>
+    </div>
+    <p id="dates" style="margin:12px 0 0;line-height:1.5"></p>
+  </div>
+
+  <div class="card">
+    <div class="monthbar">
+      <button class="ghost" id="prev">‹</button><h2 id="monthTitle"></h2><button class="ghost" id="next">›</button>
+    </div>
+    <p style="margin:4px 0"><span class="seal" id="seal">—</span></p>
+    <p id="routeTitle" style="color:#ffd21f;font-weight:800;margin:6px 0 0"></p>
+    <div class="cal" id="cal"></div>
+    <div class="bestbox" id="best" hidden></div>
+    <p id="empty" hidden style="line-height:1.55"></p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Cotação pronta para copiar</h2>
+    <textarea id="quote" readonly></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="yellow" id="copy">Copiar cotação</button>
+      <a id="wa" href="https://wa.me/5551982912005" target="_blank" rel="noopener"><button class="ghost" type="button">Chamar o Ribeiro no WhatsApp</button></a>
+    </div>
+    <p id="copied" style="color:#b9f5c9"></p>
+  </div>
+
+  <p class="foot">Ribeiro — Universo Turismo<br>WhatsApp (51) 98291-2005<br>
+  Valores do dia da busca, sujeitos a mudança até a emissão. Bagagem e condições a confirmar na cotação.</p>
+</div>
+
+<script>
+const AIRPORTS=[["POA","Porto Alegre"],["SAO","São Paulo (todos)"],["GRU","São Paulo · Guarulhos"],["CGH","São Paulo · Congonhas"],["VCP","Campinas · Viracopos"],["RIO","Rio de Janeiro (todos)"],["GIG","Rio de Janeiro · Galeão"],["SDU","Rio de Janeiro · Santos Dumont"],["BSB","Brasília"],["CNF","Belo Horizonte · Confins"],["CWB","Curitiba"],["FLN","Florianópolis"],["SSA","Salvador"],["REC","Recife"],["FOR","Fortaleza"],["NAT","Natal"],["MCZ","Maceió"],["AJU","Aracaju"],["JPA","João Pessoa"],["THE","Teresina"],["SLZ","São Luís"],["BEL","Belém"],["MAO","Manaus"],["PVH","Porto Velho"],["RBR","Rio Branco"],["BVB","Boa Vista"],["MCP","Macapá"],["PMW","Palmas"],["GYN","Goiânia"],["CGB","Cuiabá"],["CGR","Campo Grande"],["VIX","Vitória"],["IGU","Foz do Iguaçu"],["LDB","Londrina"],["MGF","Maringá"],["JOI","Joinville"],["NVT","Navegantes"],["CXJ","Caxias do Sul"],["PFB","Passo Fundo"],["PEL","Pelotas"],["RIA","Santa Maria"],["URG","Uruguaiana"],["STM","Santarém"],["MAB","Marabá"],["IMP","Imperatriz"],["PNZ","Petrolina"],["JDO","Juazeiro do Norte"],["IOS","Ilhéus"],["BPS","Porto Seguro"],["UDI","Uberlândia"],["RAO","Ribeirão Preto"],["SJP","São José do Rio Preto"],["PPB","Presidente Prudente"],["BAU","Bauru"],["ARU","Araçatuba"],["MXP","Milão · Malpensa"],["LIS","Lisboa"],["OPO","Porto"],["MAD","Madrid"],["BCN","Barcelona"],["CDG","Paris"],["LHR","Londres"],["FCO","Roma"],["FRA","Frankfurt"],["AMS","Amsterdã"],["DXB","Dubai"],["DOH","Doha"],["MIA","Miami"],["MCO","Orlando"],["JFK","Nova York"],["EZE","Buenos Aires"],["SCL","Santiago"],["MVD","Montevidéu"],["ASU","Assunção"],["LIM","Lima"],["BOG","Bogotá"],["PTY","Panamá"],["HAV","Havana"],["CUN","Cancún"],["MEX","Cidade do México"]];
+const $=id=>document.getElementById(id);
+let DATA=null, trip="oneway", month="2027-01", depart=null, ret=null;
+for(const sel of [$("origin"),$("dest")]) for(const [c,l] of AIRPORTS){const o=document.createElement("option");o.value=c;o.textContent=l+" ("+c+")";o.dataset.label=l;sel.appendChild(o)}
+$("origin").value="POA";$("dest").value="SAO";
+const fmt=v=>"R$ "+v.toLocaleString("pt-BR");
+const label=c=>(AIRPORTS.find(a=>a[0]===c)||[c,c])[1];
+const monthName=m=>new Date(m+"-15T12:00:00").toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+const dayName=d=>new Date(d+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"short",day:"numeric",month:"long"});
+function calFor(o,d,m){return DATA.calendars.find(c=>c.origin.code===o&&c.dest.code===d&&c.month===m)}
+function shiftMonth(m,n){const d=new Date(m+"-15T12:00:00");d.setMonth(d.getMonth()+n);return d.toISOString().slice(0,7)}
+function render(){
+  const o=$("origin").value,d=$("dest").value,pax=+$("pax").value;
+  $("monthTitle").textContent=monthName(month);
+  const showingReturn=trip==="roundtrip"&&depart&&!ret;
+  const co=showingReturn?d:o, cd=showingReturn?o:d;
+  const cal=calFor(co,cd,month);
+  $("routeTitle").textContent=(showingReturn?"Preços da volta: ":"Preços da ida: ")+co+" → "+cd;
+  const calEl=$("cal");calEl.innerHTML="";
+  for(const w of ["DOM","SEG","TER","QUA","QUI","SEX","SÁB"]){const e=document.createElement("div");e.className="dow";e.textContent=w;calEl.appendChild(e)}
+  const first=new Date(month+"-01T12:00:00"), days=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+  for(let i=0;i<first.getDay();i++){const e=document.createElement("div");e.className="day empty";calEl.appendChild(e)}
+  const prices=cal?Object.values(cal.days):[], min=prices.length?Math.min(...prices):null;
+  const sorted=[...prices].sort((a,b)=>a-b), cheapCut=sorted.length?sorted[Math.floor(sorted.length/3)]:null;
+  for(let n=1;n<=days;n++){
+    const date=month+"-"+String(n).padStart(2,"0"), price=cal?cal.days[date]:null;
+    const b=document.createElement("button");b.className="day"+(price&&price<=cheapCut?" cheap":"")+(price===min?" best":"")+((date===depart||date===ret)?" sel":"");
+    b.innerHTML='<div class="n">'+n+'</div><div class="p">'+(price?fmt(price):"—")+'</div>';
+    b.disabled=!price;
+    b.onclick=()=>{ if(trip==="oneway"||!depart||ret){depart=date;ret=null}else if(date>depart){ret=date}else{depart=date} render(); };
+    calEl.appendChild(b);
+  }
+  if(cal){
+    const f=new Date(cal.fetchedAt);
+    $("seal").textContent="✓ Atualizado às "+f.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+" de "+f.toLocaleDateString("pt-BR");
+    $("empty").hidden=true;
+  }else{
+    $("seal").textContent="Sem preços guardados nesta rota/mês";
+    $("empty").hidden=false;
+    $("empty").innerHTML="Esta página mostra os preços reais já buscados e guardados. Para <b>"+label(o)+" → "+label(d)+"</b> em "+monthName(month)+", ainda não há busca guardada — chama o Ribeiro no WhatsApp <b>(51) 98291-2005</b> que ele busca na hora, qualquer rota que as companhias vendem.";
+  }
+  const best=$("best");
+  if(cal&&min){const bd=Object.keys(cal.days).find(k=>cal.days[k]===min);
+    best.hidden=false;best.innerHTML="Dia mais barato do mês: "+dayName(bd)+"<br><b>"+fmt(min)+"</b> por pessoa · toque no dia para marcar";
+  }else best.hidden=true;
+  let total=null,totalNote="";
+  const calOut=depart?calFor(o,d,depart.slice(0,7)):null, pOut=calOut&&depart?calOut.days[depart]:null;
+  if(trip==="oneway"&&pOut) total=pOut;
+  if(trip==="roundtrip"&&depart&&ret){const calIn=calFor(d,o,ret.slice(0,7)),pIn=calIn?calIn.days[ret]:null;
+    if(pOut&&pIn) total=pOut+pIn; else totalNote=" (volta sem preço guardado — confirmar com o Ribeiro)";}
+  $("dates").innerHTML="📅 <b>Data da ida:</b> "+(depart?dayName(depart):"toque num dia do calendário")+
+    (trip==="roundtrip"?"<br>📅 <b>Data da volta:</b> "+(ret?dayName(ret):depart?"toque num dia depois da ida":"—"):"")+
+    (total?"<br>💰 <b>Total por pessoa: "+fmt(total)+"</b>"+(pax>1?" · para "+pax+" viajantes, confirmar o total na cotação (o preço muda com a quantidade)":""):"")+totalNote;
+  $("quote").value="✈️ COTAÇÃO DE VIAGEM\n"+label(o)+" → "+label(d)+"\n"+
+    (depart?"Ida: "+dayName(depart)+"\n":"")+(trip==="roundtrip"&&ret?"Volta: "+dayName(ret)+"\n":"")+
+    "Viajantes: "+pax+"\n"+(total?"Total por pessoa: "+fmt(total)+"\n":"Valor: a confirmar na busca do dia\n")+
+    "Valor do dia da busca, pode mudar até a emissão. Bagagem a confirmar.\n\nRibeiro — Universo Turismo\nWhatsApp (51) 98291-2005";
+}
+$("swap").onclick=()=>{const a=$("origin").value;$("origin").value=$("dest").value;$("dest").value=a;depart=ret=null;render()};
+for(const id of ["origin","dest","pax"]) $(id).onchange=()=>{depart=ret=null;render()};
+$("oneway").onclick=()=>{trip="oneway";ret=null;$("oneway").classList.add("on");$("roundtrip").classList.remove("on");render()};
+$("roundtrip").onclick=()=>{trip="roundtrip";$("roundtrip").classList.add("on");$("oneway").classList.remove("on");render()};
+$("prev").onclick=()=>{month=shiftMonth(month,-1);render()};
+$("next").onclick=()=>{month=shiftMonth(month,1);render()};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("quote").value);$("copied").textContent="✓ Cotação copiada"}catch(e){$("quote").select();document.execCommand("copy");$("copied").textContent="✓ Cotação copiada"}};
+$("share").onclick=async()=>{const data={title:"Calendário de Tarifas",text:"Calendário de Tarifas — "+label($("origin").value)+" → "+label($("dest").value)+" · Ribeiro, Universo Turismo",url:location.href};
+  if(navigator.share){try{await navigator.share(data)}catch(e){}}else{await navigator.clipboard.writeText(data.text+"\n"+data.url);$("copied").textContent="✓ Link copiado"}};
+fetch("dados.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{DATA=d;
+  const newest=d.calendars.map(c=>new Date(c.fetchedAt)).sort((a,b)=>b-a)[0];
+  $("honest").innerHTML="ℹ️ <b>Preços reais guardados</b> da última busca na Decolar (mais recente: "+newest.toLocaleString("pt-BR")+") — esta página pública não busca ao vivo. Tarifa muda até a emissão: confirma o valor do dia com o Ribeiro no WhatsApp <b>(51) 98291-2005</b>, que busca qualquer rota na hora.";
+  render();
+}).catch(()=>{$("honest").textContent="Não consegui carregar os preços guardados agora. Chama o Ribeiro no WhatsApp (51) 98291-2005."});
+</script>
+</body>
+</html>
