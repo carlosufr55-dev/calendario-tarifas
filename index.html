@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calendário de Tarifas — Ribeiro · Universo Turismo</title>
-<meta name="description" content="Menor tarifa de cada dia do mês. Ribeiro — Universo Turismo, WhatsApp (51) 98291-2005.">
+<title>Calendário de Tarifas</title>
+<meta name="description" content="Menor tarifa de cada dia do mês. Ferramenta de uso interno.">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0a1030;color:#fff}
 .wrap{max-width:880px;margin:0 auto;padding:16px 14px 40px}
@@ -37,7 +37,7 @@ a{color:#ffd21f}.foot{color:#aeb8e8;line-height:1.6;text-align:center;margin-top
 <body>
 <div class="wrap">
   <div class="row" style="justify-content:space-between;align-items:center">
-    <div><h1>🗓️ Calendário de Tarifas</h1><p class="sub">Menor tarifa de cada dia · Ribeiro — Universo Turismo</p></div>
+    <div><h1>🗓️ Calendário de Tarifas</h1><p class="sub">Menor tarifa de cada dia · uso interno</p></div>
     <button class="yellow" id="share">↗ Compartilhar</button>
   </div>
 
@@ -76,12 +76,11 @@ a{color:#ffd21f}.foot{color:#aeb8e8;line-height:1.6;text-align:center;margin-top
     <textarea id="quote" readonly></textarea>
     <div class="row" style="margin-top:10px">
       <button class="yellow" id="copy">Copiar cotação</button>
-      <a id="wa" href="https://wa.me/5551982912005" target="_blank" rel="noopener"><button class="ghost" type="button">Chamar o Ribeiro no WhatsApp</button></a>
     </div>
     <p id="copied" style="color:#b9f5c9"></p>
   </div>
 
-  <p class="foot">Ribeiro — Universo Turismo<br>WhatsApp (51) 98291-2005<br>
+  <p class="foot">Ferramenta interna — uso da equipe.<br>
   Valores do dia da busca, sujeitos a mudança até a emissão. Bagagem e condições a confirmar na cotação.</p>
 </div>
 
@@ -125,7 +124,7 @@ function render(){
   }else{
     $("seal").textContent="Sem preços guardados nesta rota/mês";
     $("empty").hidden=false;
-    $("empty").innerHTML="Esta página mostra os preços reais já buscados e guardados. Para <b>"+label(o)+" → "+label(d)+"</b> em "+monthName(month)+", ainda não há busca guardada — chama o Ribeiro no WhatsApp <b>(51) 98291-2005</b> que ele busca na hora, qualquer rota que as companhias vendem.";
+    $("empty").innerHTML="Esta página mostra os preços reais já buscados e guardados. Para <b>"+label(o)+" → "+label(d)+"</b> em "+monthName(month)+", ainda não há busca guardada — confirme o valor do dia no sistema antes de emitir.";
   }
   const best=$("best");
   if(cal&&min){const bd=Object.keys(cal.days).find(k=>cal.days[k]===min);
@@ -135,14 +134,14 @@ function render(){
   const calOut=depart?calFor(o,d,depart.slice(0,7)):null, pOut=calOut&&depart?calOut.days[depart]:null;
   if(trip==="oneway"&&pOut) total=pOut;
   if(trip==="roundtrip"&&depart&&ret){const calIn=calFor(d,o,ret.slice(0,7)),pIn=calIn?calIn.days[ret]:null;
-    if(pOut&&pIn) total=pOut+pIn; else totalNote=" (volta sem preço guardado — confirmar com o Ribeiro)";}
+    if(pOut&&pIn) total=pOut+pIn; else totalNote=" (volta sem preço guardado — confirmar no sistema)";}
   $("dates").innerHTML="📅 <b>Data da ida:</b> "+(depart?dayName(depart):"toque num dia do calendário")+
     (trip==="roundtrip"?"<br>📅 <b>Data da volta:</b> "+(ret?dayName(ret):depart?"toque num dia depois da ida":"—"):"")+
     (total?"<br>💰 <b>Total por pessoa: "+fmt(total)+"</b>"+(pax>1?" · para "+pax+" viajantes, confirmar o total na cotação (o preço muda com a quantidade)":""):"")+totalNote;
   $("quote").value="✈️ COTAÇÃO DE VIAGEM\n"+label(o)+" → "+label(d)+"\n"+
     (depart?"Ida: "+dayName(depart)+"\n":"")+(trip==="roundtrip"&&ret?"Volta: "+dayName(ret)+"\n":"")+
     "Viajantes: "+pax+"\n"+(total?"Total por pessoa: "+fmt(total)+"\n":"Valor: a confirmar na busca do dia\n")+
-    "Valor do dia da busca, pode mudar até a emissão. Bagagem a confirmar.\n\nRibeiro — Universo Turismo\nWhatsApp (51) 98291-2005";
+    "Valor do dia da busca, pode mudar até a emissão. Bagagem a confirmar.";
 }
 $("swap").onclick=()=>{const a=$("origin").value;$("origin").value=$("dest").value;$("dest").value=a;depart=ret=null;render()};
 for(const id of ["origin","dest","pax"]) $(id).onchange=()=>{depart=ret=null;render()};
@@ -151,13 +150,13 @@ $("roundtrip").onclick=()=>{trip="roundtrip";$("roundtrip").classList.add("on");
 $("prev").onclick=()=>{month=shiftMonth(month,-1);render()};
 $("next").onclick=()=>{month=shiftMonth(month,1);render()};
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("quote").value);$("copied").textContent="✓ Cotação copiada"}catch(e){$("quote").select();document.execCommand("copy");$("copied").textContent="✓ Cotação copiada"}};
-$("share").onclick=async()=>{const data={title:"Calendário de Tarifas",text:"Calendário de Tarifas — "+label($("origin").value)+" → "+label($("dest").value)+" · Ribeiro, Universo Turismo",url:location.href};
+$("share").onclick=async()=>{const data={title:"Calendário de Tarifas",text:"Calendário de Tarifas — "+label($("origin").value)+" → "+label($("dest").value)+" · uso interno",url:location.href};
   if(navigator.share){try{await navigator.share(data)}catch(e){}}else{await navigator.clipboard.writeText(data.text+"\n"+data.url);$("copied").textContent="✓ Link copiado"}};
 fetch("dados.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{DATA=d;
   const newest=d.calendars.map(c=>new Date(c.fetchedAt)).sort((a,b)=>b-a)[0];
-  $("honest").innerHTML="ℹ️ <b>Preços reais guardados</b> da última busca na Decolar (mais recente: "+newest.toLocaleString("pt-BR")+") — esta página pública não busca ao vivo. Tarifa muda até a emissão: confirma o valor do dia com o Ribeiro no WhatsApp <b>(51) 98291-2005</b>, que busca qualquer rota na hora.";
+  $("honest").innerHTML="ℹ️ <b>Preços reais guardados</b> da última busca na Decolar (mais recente: "+newest.toLocaleString("pt-BR")+") — esta página não busca ao vivo. Tarifa muda até a emissão: confirme o valor do dia no sistema antes de emitir.";
   render();
-}).catch(()=>{$("honest").textContent="Não consegui carregar os preços guardados agora. Chama o Ribeiro no WhatsApp (51) 98291-2005."});
+}).catch(()=>{$("honest").textContent="Não consegui carregar os preços guardados agora. Tente recarregar a página."});
 </script>
 </body>
 </html>
