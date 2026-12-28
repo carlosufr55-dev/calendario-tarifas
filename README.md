@@ -10,8 +10,8 @@ Sem informações pessoais na página.
   - POA → São Paulo, jan/2027 (busca 28/12/2026 10:46, 16 dias com preço)
   - POA → São Paulo, fev/2027 (busca 27/12/2026 19:24, 23 dias, menor R$ 227)
   - São Paulo → POA, jan/2027 (busca 27/12/2026 23:31, 31 dias, menor R$ 301)
-- A página NÃO busca ao vivo e diz isso na tela. Rota/mês sem preço guardado
-  mostra aviso para confirmar no sistema, sem inventar valor.
+- Rota/mês sem preço guardado mostra aviso para confirmar no sistema,
+  sem inventar valor.
 - Atualizar: regerar `dados.json` a partir do cache do app e dar push no mesmo repo/link.
 
 ## Publicação (pendente em 28/12/2026)

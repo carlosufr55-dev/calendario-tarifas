@@ -17,7 +17,6 @@ button{cursor:pointer;border:0;border-radius:999px;padding:12px 18px;font-weight
 .yellow{background:#ffd21f;color:#141414}.ghost{background:#1c2768;color:#fff}.on{background:#ffd21f;color:#141414}
 #swap{flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:#ffd21f;color:#141414;font-size:20px;padding:0}
 .seg{display:flex;background:#0d1547;border-radius:999px;padding:4px;gap:4px}.seg button{background:transparent;color:#cdd6ff}.seg button.on{background:#ffd21f;color:#141414}
-.notice{background:#3a2f05;border:1px solid #8a6d00;color:#ffe98a;border-radius:12px;padding:12px 14px;line-height:1.45}
 .seal{display:inline-block;background:#0d5c2e;color:#c9ffd9;border-radius:999px;padding:6px 12px;font-weight:700}
 .monthbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .monthbar h2{margin:6px 0;font-size:22px;text-transform:capitalize}
@@ -40,8 +39,6 @@ a{color:#ffd21f}.foot{color:#aeb8e8;line-height:1.6;text-align:center;margin-top
     <div><h1>🗓️ Calendário de Tarifas</h1><p class="sub">Menor tarifa de cada dia · uso interno</p></div>
     <button class="yellow" id="share">↗ Compartilhar</button>
   </div>
-
-  <div class="notice" id="honest">Carregando os preços guardados…</div>
 
   <div class="card">
     <div class="row">
@@ -152,11 +149,8 @@ $("next").onclick=()=>{month=shiftMonth(month,1);render()};
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("quote").value);$("copied").textContent="✓ Cotação copiada"}catch(e){$("quote").select();document.execCommand("copy");$("copied").textContent="✓ Cotação copiada"}};
 $("share").onclick=async()=>{const data={title:"Calendário de Tarifas",text:"Calendário de Tarifas — "+label($("origin").value)+" → "+label($("dest").value)+" · uso interno",url:location.href};
   if(navigator.share){try{await navigator.share(data)}catch(e){}}else{await navigator.clipboard.writeText(data.text+"\n"+data.url);$("copied").textContent="✓ Link copiado"}};
-fetch("dados.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{DATA=d;
-  const newest=d.calendars.map(c=>new Date(c.fetchedAt)).sort((a,b)=>b-a)[0];
-  $("honest").innerHTML="ℹ️ <b>Preços reais guardados</b> da última busca na Decolar (mais recente: "+newest.toLocaleString("pt-BR")+") — esta página não busca ao vivo. Tarifa muda até a emissão: confirme o valor do dia no sistema antes de emitir.";
-  render();
-}).catch(()=>{$("honest").textContent="Não consegui carregar os preços guardados agora. Tente recarregar a página."});
+fetch("dados.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{DATA=d;render();
+}).catch(()=>{$("seal").textContent="Não consegui carregar os preços agora";$("empty").hidden=false;$("empty").textContent="Tente recarregar a página."});
 </script>
 </body>
 </html>
