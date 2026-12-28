@@ -18,6 +18,9 @@ button{cursor:pointer;border:0;border-radius:999px;padding:12px 18px;font-weight
 #swap{flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:#ffd21f;color:#141414;font-size:20px;padding:0}
 .seg{display:flex;background:#0d1547;border-radius:999px;padding:4px;gap:4px}.seg button{background:transparent;color:#cdd6ff}.seg button.on{background:#ffd21f;color:#141414}
 .seal{display:inline-block;background:#0d5c2e;color:#c9ffd9;border-radius:999px;padding:6px 12px;font-weight:700}
+.sealrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0}
+#refresh{background:#ffd21f;color:#141414;padding:8px 14px;font-size:14px}
+#refresh:disabled{opacity:.55;cursor:wait}
 .monthbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .monthbar h2{margin:6px 0;font-size:22px;text-transform:capitalize}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
@@ -61,7 +64,7 @@ a{color:#ffd21f}.foot{color:#aeb8e8;line-height:1.6;text-align:center;margin-top
     <div class="monthbar">
       <button class="ghost" id="prev">‹</button><h2 id="monthTitle"></h2><button class="ghost" id="next">›</button>
     </div>
-    <p style="margin:4px 0"><span class="seal" id="seal">—</span></p>
+    <p class="sealrow"><span class="seal" id="seal">—</span><button id="refresh" type="button" title="Recarregar os preços mais recentes publicados">↻ Atualizar</button></p>
     <p id="routeTitle" style="color:#ffd21f;font-weight:800;margin:6px 0 0"></p>
     <div class="cal" id="cal"></div>
     <div class="bestbox" id="best" hidden></div>
@@ -149,8 +152,25 @@ $("next").onclick=()=>{month=shiftMonth(month,1);render()};
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("quote").value);$("copied").textContent="✓ Cotação copiada"}catch(e){$("quote").select();document.execCommand("copy");$("copied").textContent="✓ Cotação copiada"}};
 $("share").onclick=async()=>{const data={title:"Calendário de Tarifas",text:"Calendário de Tarifas — "+label($("origin").value)+" → "+label($("dest").value)+" · uso interno",url:location.href};
   if(navigator.share){try{await navigator.share(data)}catch(e){}}else{await navigator.clipboard.writeText(data.text+"\n"+data.url);$("copied").textContent="✓ Link copiado"}};
-fetch("dados.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{DATA=d;render();
-}).catch(()=>{$("seal").textContent="Não consegui carregar os preços agora";$("empty").hidden=false;$("empty").textContent="Tente recarregar a página."});
+let refreshing=false;
+async function loadData(){
+  if(refreshing)return;
+  refreshing=true;
+  const btn=$("refresh"),seal=$("seal");
+  btn.disabled=true;btn.textContent="↻ Atualizando…";seal.textContent="Atualizando…";
+  try{
+    const r=await fetch("dados.json?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    DATA=await r.json();
+    render();
+  }catch(e){
+    if(DATA){render()}else{seal.textContent="Não consegui carregar os preços agora";$("empty").hidden=false;$("empty").textContent="Toque em ↻ Atualizar para tentar de novo."}
+  }finally{
+    refreshing=false;btn.disabled=false;btn.textContent="↻ Atualizar";
+  }
+}
+$("refresh").onclick=loadData;
+loadData();
 </script>
 </body>
 </html>
